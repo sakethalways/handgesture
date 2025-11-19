@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture-X Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00bcd4; /* Cyan/Aqua accent */
+            --secondary-color: #03a9f4; /* Bright Blue */
+            --dark-bg: #121212; /* Deep Black/Grey */
+            --mid-bg: #1e1e1e; /* Slightly lighter for containers */
+            --text-color: #e0e0e0; /* Light Grey text */
+            --glow-shadow: 0 0 15px rgba(0, 188, 212, 0.6), 0 0 5px rgba(0, 188, 212, 0.8);
+            --selected-glow: 0 0 20px #ffeb3b, 0 0 8px #ffeb3b;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            margin: 15px 0;
+            font-size: 36px;
+            letter-spacing: 2px;
+            color: var(--primary-color);
+            text-shadow: 0 0 10px rgba(0, 188, 212, 0.8);
+        }
+
+        .container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 1200px;
+            width: 90%;
+            margin-top: 10px;
+        }
+
+        .video-box {
+            position: relative;
+            background: #000000;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--glow-shadow);
+            border: 2px solid var(--primary-color);
+            min-width: 560px; /* Ensure size matches inner elements */
+            min-height: 420px;
+        }
+
+        video, canvas {
+            width: 560px;
+            height: 420px;
+            position: absolute;
+            top: 0; left: 0;
+        }
+
+        canvas { z-index: 2; }
+
+        .controls {
+            background-color: var(--mid-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5), 0 0 10px rgba(255, 255, 255, 0.1);
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: var(--secondary-color);
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 2px solid rgba(3, 169, 244, 0.3);
+            padding-bottom: 8px;
+        }
+        
+        .op-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 15px;
+            font-size: 24px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            background-color: rgba(0, 188, 212, 0.1);
+            color: var(--primary-color);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            background-color: rgba(0, 188, 212, 0.3);
+            box-shadow: var(--glow-shadow);
+            transform: translateY(-2px);
+        }
+
+        .selected {
+            background-color: #ffeb3b !important;
+            color: var(--dark-bg) !important;
+            border-color: #ffeb3b !important;
+            box-shadow: var(--selected-glow) !important;
+            transform: scale(1.05);
+        }
+
+        .result-container {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .result-label {
+            font-size: 18px;
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+        }
+
+        .result {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 56px;
+            text-align: center;
+            color: #ffeb3b;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.8);
+        }
+
+        .fingers {
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        #left, #right {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        #op-display {
+            font-family: 'Roboto', sans-serif;
+            font-size: 16px;
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: rgba(0, 188, 212, 0.1);
+            border-radius: 6px;
+            color: var(--primary-color);
+        }
+
+        /* Popups */
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid var(--primary-color);
+            color: var(--text-color);
+            padding: 20px 30px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 22px;
+            font-family: 'Orbitron', sans-serif;
+            display: none;
+            z-index: 100;
+            box-shadow: var(--glow-shadow);
+        }
+
+        .op-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 235, 59, 0.9);
+            color: var(--dark-bg);
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+            display: none;
+            z-index: 101;
+            box-shadow: 0 0 15px rgba(255, 235, 59, 0.8);
+        }
+        
+        /* Media Queries for smaller screens */
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .video-box, video, canvas {
+                width: 90vw;
+                height: calc(90vw * 0.75); /* Maintain 4:3 aspect ratio */
+                min-width: unset;
+                min-height: unset;
+            }
+            .controls {
+                width: 90vw;
+                margin-top: 20px;
+            }
+            h1 { font-size: 30px; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Gesture-X Calculator</h1>
+    <div class="container">
+        <div class="video-box">
+            <video id="video" autoplay playsinline muted></video>
+            <canvas id="canvas" width="560" height="420"></canvas>
+        </div>
+
+        <div class="controls">
+            <div>
+                <h2>Operation Selection</h2>
+                <div class="op-grid">
+                    <button data-op="+" class="op-btn">+</button>
+                    <button data-op="-" class="op-btn">-</button>
+                    <button data-op="*" class="op-btn">×</button>
+                    <button data-op="/" class="op-btn">÷</button>
+                </div>
+                
+                <div class="fingers">
+                    Left Hand Count: <span id="left">0</span> | Right Hand Count: <span id="right">0</span>
+                </div>
+            </div>
+
+            <div class="result-container">
+                <div class="result-label">Current Calculation</div>
+                <div class="result" id="result">0</div>
+                <p id="op-display">Select an Operation</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="popup" class="popup">Show your hands to start calculating!</div>
+    <div id="op-popup" class="op-popup"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+
+    <script>
+        // ... (The original JavaScript code goes here, but with a minor change: update canvas size)
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 560; // Set canvas size to match CSS for better rendering
+        canvas.height = 420;
+
+        let selectedOp = null;
+        let leftFingers = 0, rightFingers = 0;
+        let result = 0;
+        let lastResult = -1;
+        let holdTime = null;
+        let operations = ['+', '-', '*', '/'];
+        let opIndex = 0;
+        let lastBlinkTime = 0;
+        let blinkCooldown = 1000; // 1 second cooldown
+        let leftEyeClosed = false;
+        let rightEyeClosed = false;
+
+        function countFingers(landmarks, handedness) {
+            let count = 0;
+            const tips = [4, 8, 12, 16, 20];
+            const pips = [3, 6, 10, 14, 18];
+
+            // Thumb (different logic)
+            // Note: The handedness label from MediaPipe is relative to the person in the video.
+            // Since the video is mirrored (scaleX(-1) in CSS), 'Left' from MediaPipe is the user's right hand (which appears on the left of the screen).
+            if (handedness === 'Left') {
+                // User's Right Hand (appears left on screen): Thumb tip (4) should be *to the right* of PIP (3) for an open count
+                if (landmarks[4].x > landmarks[3].x) count++;
+            } else {
+                // User's Left Hand (appears right on screen): Thumb tip (4) should be *to the left* of PIP (3) for an open count
+                if (landmarks[4].x < landmarks[3].x) count++;
+            }
+
+            // Other 4 fingers
+            for (let i = 1; i < 5; i++) {
+                if (landmarks[tips[i]].y < landmarks[pips[i]].y) {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        const faceMesh = new FaceMesh({locateFile: (file) => {
+            return `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`;
+        }});
+
+        faceMesh.setOptions({
+            maxNumFaces: 1,
+            refineLandmarks: true,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+        });
+
+        faceMesh.onResults((faceResults) => {
+            // Eye blink detection
+            if (faceResults.multiFaceLandmarks && faceResults.multiFaceLandmarks.length > 0) {
+                const landmarks = faceResults.multiFaceLandmarks[0];
+                const leftEyeUpper = landmarks[159]; // Left eye upper lid
+                const leftEyeLower = landmarks[145]; // Left eye lower lid
+                const rightEyeUpper = landmarks[386]; // Right eye upper lid
+                const rightEyeLower = landmarks[374]; // Right eye lower lid
+
+                const leftEyeDistance = Math.abs(leftEyeUpper.y - leftEyeLower.y);
+                const rightEyeDistance = Math.abs(rightEyeUpper.y - rightEyeLower.y);
+
+                const leftEyeClosedNow = leftEyeDistance < 0.01; // Threshold for closed eye
+                const rightEyeClosedNow = rightEyeDistance < 0.01;
+
+                const currentTime = Date.now();
+
+                // Both eyes blink: cycle operation
+                if (leftEyeClosedNow && rightEyeClosedNow && (currentTime - lastBlinkTime) > blinkCooldown) {
+                    opIndex = (opIndex + 1) % operations.length;
+                    selectedOp = operations[opIndex];
+                    updateOperationButtons();
+                    lastBlinkTime = currentTime;
+                }
+                // Single eye blink: deselect
+                else if ((leftEyeClosedNow && !rightEyeClosedNow) || (!leftEyeClosedNow && rightEyeClosedNow)) {
+                    selectedOp = null;
+                    updateOperationButtons();
+                }
+
+                leftEyeClosed = leftEyeClosedNow;
+                rightEyeClosed = rightEyeClosedNow;
+            }
+        });
+
+        const hands = new Hands({locateFile: (file) => {
+            return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+        }});
+
+        hands.setOptions({
+            maxNumHands: 2,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.7,
+            minTrackingConfidence: 0.7
+        });
+
+        hands.onResults((results) => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Draw image mirrored horizontally to match the camera's view
+            ctx.save();
+            ctx.scale(-1, 1);
+            ctx.drawImage(results.image, -canvas.width, 0, canvas.width, canvas.height);
+            ctx.restore();
+
+            leftFingers = 0;
+            rightFingers = 0;
+
+            if (results.multiHandLandmarks && results.multiHandedness) {
+                for (let i = 0; i < results.multiHandLandmarks.length; i++) {
+                    const landmarks = results.multiHandLandmarks[i];
+                    const handedness = results.multiHandedness[i].label; // MediaPipe's prediction
+
+                    // We need to count the fingers and assign them to the correct screen-side variable.
+                    // Due to the camera mirror (transform: scaleX(-1)), the 'Left' hand (user's right) is on the left of the screen, and 'Right' hand (user's left) is on the right of the screen.
+                    // The variable names `leftFingers` and `rightFingers` should correspond to the operands (Left Operand, Right Operand).
+                    // Let's assume the user's **LEFT** hand (MediaPipe label 'Right') is the **FIRST OPERAND (Left Finger Count)**.
+                    // Let's assume the user's **RIGHT** hand (MediaPipe label 'Left') is the **SECOND OPERAND (Right Finger Count)**.
+
+                    const count = countFingers(landmarks, handedness);
+                    
+                    // Assign fingers based on which hand MediaPipe detected (MediaPipe's perspective)
+                    // The original code: 
+                    // if (handedness === 'Left') rightFingers = count; // MediaPipe 'Left' is user's Right Hand. Let's make this operand B (Right)
+                    // else leftFingers = count; // MediaPipe 'Right' is user's Left Hand. Let's make this operand A (Left)
+
+                    // Reverting to the original logic for hand-to-variable mapping to maintain calculation logic:
+                    // MediaPipe 'Left' Hand -> Right Side of Equation (rightFingers variable)
+                    // MediaPipe 'Right' Hand -> Left Side of Equation (leftFingers variable)
+                    if (handedness === 'Left') rightFingers = count; 
+                    else leftFingers = count; 
+
+                    // Draw landmarks (Need to adjust landmarks to mirrored view for drawing)
+                    const mirroredLandmarks = landmarks.map(lm => ({...lm, x: 1.0 - lm.x}));
+                    
+                    drawConnectors(ctx, mirroredLandmarks, HAND_CONNECTIONS, {color: handedness === 'Left' ? '#00FF00' : '#FF0000', lineWidth: 4});
+                    drawLandmarks(ctx, mirroredLandmarks, {color: handedness === 'Left' ? '#00FF00' : '#FF0000', lineWidth: 2});
+                }
+            }
+
+            // Show/hide popup based on hand detection
+            const popup = document.getElementById('popup');
+            if (leftFingers === 0 && rightFingers === 0) {
+                popup.style.display = 'block';
+            } else {
+                popup.style.display = 'none';
+            }
+
+            // Calculate result
+            let displayResult;
+            if (selectedOp && (leftFingers > 0 || rightFingers > 0)) {
+                if (selectedOp === '+') displayResult = leftFingers + rightFingers;
+                if (selectedOp === '-') displayResult = leftFingers - rightFingers;
+                if (selectedOp === '*') displayResult = leftFingers * rightFingers;
+                if (selectedOp === '/') displayResult = rightFingers !== 0 ? (leftFingers / rightFingers).toFixed(2) : "DIV/0";
+                result = displayResult;
+            } else {
+                result = 0;
+            }
+
+            // Update UI
+            document.getElementById('left').textContent = leftFingers;
+            document.getElementById('right').textContent = rightFingers;
+            document.getElementById('result').textContent = result;
+            document.getElementById('op-display').textContent = selectedOp ?
+                `${leftFingers} ${selectedOp} ${rightFingers} = ${result}` : "Select an Operation to begin calculation.";
+        });
+
+        // Button click
+        document.querySelectorAll('.op-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedOp = btn.dataset.op;
+                opIndex = operations.indexOf(selectedOp);
+                updateOperationButtons();
+            });
+        });
+
+        function updateOperationButtons() {
+            document.querySelectorAll('.op-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.dataset.op === selectedOp) {
+                    btn.classList.add('selected');
+                }
+            });
+            const opPopup = document.getElementById('op-popup');
+            if (selectedOp) {
+                const opNames = {'+': 'Addition Selected', '-': 'Subtraction Selected', '*': 'Multiplication Selected', '/': 'Division Selected'};
+                opPopup.textContent = opNames[selectedOp];
+                opPopup.style.display = 'block';
+                // Auto-hide popup after 3 seconds
+                setTimeout(() => { opPopup.style.display = 'none'; }, 3000);
+            } else {
+                opPopup.style.display = 'none';
+            }
+        }
+        
+        // Initial setup for buttons (to avoid initial 'No operation selected')
+        updateOperationButtons();
+
+        // Start camera
+        const camera = new Camera(video, {
+            onFrame: async () => {
+                await faceMesh.send({image: video});
+                await hands.send({image: video});
+            },
+            width: 560, // Updated to match CSS and canvas
+            height: 420 // Updated to match CSS and canvas
+        });
+        camera.start();
+    </script>
+</body>
+</html>
