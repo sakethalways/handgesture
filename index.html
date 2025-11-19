@@ -57,7 +57,14 @@
             box-shadow: var(--glow-shadow);
             border: 2px solid var(--primary-color);
             min-width: 560px; /* Ensure size matches inner elements */
-            min-height: 420px;
+            min-height: 500px; /* Increased to accommodate instructions */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-container {
+            position: relative;
+            flex: 1;
         }
 
         video, canvas {
@@ -68,6 +75,30 @@
         }
 
         canvas { z-index: 2; }
+
+        .instructions {
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: var(--text-color);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .instructions h3 {
+            margin: 0 0 5px 0;
+            font-size: 16px;
+            color: var(--primary-color);
+        }
+
+        .instructions ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .instructions li {
+            margin-bottom: 3px;
+        }
 
         .controls {
             background-color: var(--mid-bg);
@@ -233,8 +264,17 @@
     <h1>Gesture-X Calculator</h1>
     <div class="container">
         <div class="video-box">
-            <video id="video" autoplay playsinline muted></video>
-            <canvas id="canvas" width="560" height="420"></canvas>
+            <div class="video-container">
+                <video id="video" autoplay playsinline muted></video>
+                <canvas id="canvas" width="560" height="420"></canvas>
+            </div>
+            <div class="instructions">
+                <h3>Eye Blink Controls</h3>
+                <ul>
+                    <li><strong>Blink both eyes:</strong> Cycle through operations (+, -, ×, ÷)</li>
+                    <li><strong>Blink one eye:</strong> Deselect current operation</li>
+                </ul>
+            </div>
         </div>
 
         <div class="controls">
@@ -262,6 +302,11 @@
 
     <div id="popup" class="popup">Show your hands to start calculating!</div>
     <div id="op-popup" class="op-popup"></div>
+
+    <footer style="text-align: center; margin-top: 20px; padding: 10px; color: #888; font-size: 12px;">
+        Made by Saketh Muthyapuwar<br>
+        Contact: 9550574212
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
